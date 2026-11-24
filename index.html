@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Null Array — grid layouts for After Effects, driven by one null</title>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="description" content="Null Array is a free After Effects panel that turns any layers into a grid driven by one control null: Rectangular, Radial, Path, Spherical and Morph layouts, plus Proximity effectors, all keyframeable.">
+<meta name="theme-color" content="#161616">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tlatvys-ac.github.io/null-array-app/">
+<meta property="og:title" content="Null Array — grid layouts for After Effects, driven by one null">
+<meta property="og:description" content="A free After Effects panel: Rectangular, Radial, Path, Spherical and Morph grids plus Proximity effectors, all driven by one keyframeable null.">
+<meta property="og:image" content="https://tlatvys-ac.github.io/null-array-app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Null Array logo, a three by three array whose middle cell is an empty lime outline, sliced like a glitched frame, beside the glitched wordmark and a ring of grey and lime cards">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+    :root {
+        /* the panel's own palette: AE greys and the lime accent */
+        --bg: #161616;
+        --surface: #1F1F1F;
+        --surface-2: #232323;
+        --border: #363636;
+        --text: #D6D6D6;
+        --text-strong: #FFF;
+        --muted: #9A9A9A;
+        --grey: #6E6E6E;
+        --accent: #C4F04A;
+        --accent-hover: #D5F77A;
+        --on-accent: #1B2400;
+        --link: #C4F04A;
+        --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { overflow-x: clip; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+    }
+    /* a faint array behind the hero, fading out */
+    body::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 900px;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-position: center -1px;
+        -webkit-mask-image: linear-gradient(#000 0%, transparent 85%);
+        mask-image: linear-gradient(#000 0%, transparent 85%);
+        pointer-events: none;
+        z-index: -1;
+    }
+    .wrap {
+        position: relative;
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 64px 24px 48px;
+    }
+    a { color: var(--link); text-underline-offset: 2px; }
+    a:hover { color: var(--accent-hover); }
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+    h1, h2, h3, .tagline, figcaption { text-wrap: balance; }
+
+    /* ---------------------------------------------------------- hero */
+    .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .mark { width: 112px; height: 112px; }
+
+    /* The wordmark, glitched: a lime slice and a grey slice knocked
+       sideways behind it, with a short jitter now and then. */
+    h1 {
+        position: relative;
+        isolation: isolate;
+        margin: 22px -0.3em 0 0;   /* cancel the trailing letter-spacing so it centers */
+        font: 800 30px/1.2 var(--mono);
+        letter-spacing: 0.3em;
+        color: var(--text-strong);
+    }
+    .glitch::before, .glitch::after {
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+    .glitch::before { color: var(--accent); clip-path: inset(30% 0 46% 0); transform: translateX(5px); }
+    .glitch::after { color: var(--grey); clip-path: inset(64% 0 16% 0); transform: translateX(-4px); }
+    @media (prefers-reduced-motion: no-preference) {
+        .glitch::before { animation: slice-a 5.2s steps(1) infinite; }
+        .glitch::after { animation: slice-b 5.2s steps(1) infinite; }
+        .glitch { animation: jolt 5.2s steps(1) infinite; }
+    }
+    @keyframes slice-a {
+        0%, 88%, 100% { clip-path: inset(30% 0 46% 0); transform: translateX(5px); }
+        90% { clip-path: inset(8% 0 70% 0); transform: translateX(-9px); }
+        92% { clip-path: inset(52% 0 30% 0); transform: translateX(12px); }
+        94% { clip-path: inset(20% 0 62% 0); transform: translateX(-4px); }
+        96% { clip-path: inset(40% 0 38% 0); transform: translateX(8px); }
+    }
+    @keyframes slice-b {
+        0%, 88%, 100% { clip-path: inset(64% 0 16% 0); transform: translateX(-4px); }
+        90% { clip-path: inset(70% 0 4% 0); transform: translateX(7px); }
+        93% { clip-path: inset(30% 0 52% 0); transform: translateX(-10px); }
+        96% { clip-path: inset(80% 0 6% 0); transform: translateX(3px); }
+    }
+    @keyframes jolt {
+        0%, 89%, 100% { transform: none; }
+        91% { transform: translateX(-2px); }
+        95% { transform: translateX(2px); }
+    }
+
+    .tagline {
+        margin: 12px 0 0;
+        color: #B8B8B8;
+        font-size: 18px;
+        max-width: 460px;
+    }
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 28px;
+    }
+    .btn {
+        position: relative;
+        display: inline-block;
+        min-width: 296px;
+        text-align: center;
+        background: var(--accent);
+        border-radius: 4px;
+        color: var(--on-accent);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+        padding: 12px 32px;
+        text-decoration: none;
+        box-shadow: 4px 4px 0 var(--grey), 0 6px 28px rgba(196, 240, 74, 0.18);
+        transition: background-color 120ms, box-shadow 120ms, transform 120ms;
+        white-space: nowrap;
+    }
+    .btn:hover {
+        background: var(--accent-hover);
+        color: var(--on-accent);
+        transform: translate(-1px, -1px);
+        box-shadow: 6px 6px 0 var(--grey), 0 8px 34px rgba(196, 240, 74, 0.28);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .btn:hover { animation: btn-glitch 320ms steps(1) 1; }
+    }
+    @keyframes btn-glitch {
+        0% { clip-path: inset(0 0 0 0); }
+        25% { clip-path: inset(0 0 52% 0); transform: translate(-4px, -1px); }
+        50% { clip-path: inset(46% 0 0 0); transform: translate(3px, -1px); }
+        75% { clip-path: inset(0 0 0 0); transform: translate(-1px, -1px); }
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--grey); }
+    .btn small {
+        display: block;
+        font: 500 12px/1.5 var(--mono);
+        color: rgba(27, 36, 0, 0.78);
+    }
+    .hero-notes {
+        margin: 18px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* --------------------------------------------------- hero video */
+    /* Breaks out of the text column; viewfinder corners, scanlines and a
+       lime sliver, like the logo. */
+    .hero-media {
+        position: relative;
+        flex: none;
+        width: min(756px, calc(100vw - 48px));
+        margin-top: 48px;
+    }
+    .viewer { position: relative; }
+    .frame {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        background: #151515;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+    .frame video { display: block; width: 100%; height: auto; }
+    .frame::after {   /* scanlines */
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.16) 2px 3px);
+        pointer-events: none;
+    }
+    .corners::before, .corners::after {
+        content: "";
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--accent);
+        pointer-events: none;
+    }
+    .corners::before { top: -9px; left: -9px; border-right: 0; border-bottom: 0; }
+    .corners::after { bottom: -9px; right: -9px; border-left: 0; border-top: 0; }
+    .sliver {
+        position: absolute;
+        right: 64px;
+        top: -5px;
+        width: 72px;
+        height: 3px;
+        background: var(--accent);
+        box-shadow: -96px 9px 0 -0.5px var(--grey);
+    }
+    .hero-caption {
+        margin: 14px 0 0;
+        font: 12px/1.6 var(--mono);
+        color: var(--muted);
+        text-align: left;
+    }
+    .video-toggle {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        background: rgba(20, 20, 20, 0.6);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        color: #FFF;
+        cursor: pointer;
+        opacity: 0.75;
+        transition: opacity 120ms;
+    }
+    .video-toggle:hover, .video-toggle:focus-visible { opacity: 1; }
+    .video-toggle:focus-visible { border-radius: 50%; }
+    .video-toggle svg { width: 14px; height: 14px; fill: currentColor; }
+    .video-toggle .icon-play, .video-toggle.paused .icon-pause { display: none; }
+
+    /* ------------------------------------------------------ sections */
+    section { margin-top: 72px; }
+    h2.divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 24px;
+        font: 600 12px/1.4 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+    }
+    h2.divider::before, h2.divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+    h2.divider span::before {   /* the null: a small lime outline */
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin: 0 10px 1px 0;
+        border: 1.5px solid var(--accent);
+    }
+    h3 {
+        margin: 32px 0 8px;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--text-strong);
+    }
+    p { margin: 0 0 12px; }
+    .lead { font-size: 17px; }
+    .fine { color: var(--muted); font-size: 14px; }
+    strong { color: var(--text-strong); }
+    code { font: 14px var(--mono); color: var(--text-strong); }
+
+    /* ------------------------------------------------------- gallery */
+    .gallery {
+        width: min(1080px, calc(100vw - 48px));
+        margin-left: 50%;
+        transform: translateX(-50%);
+    }
+    .gallery h3 {
+        margin: 48px 0 14px;
+        font: 600 12px/1.4 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        text-align: center;
+    }
+    .gallery h3:first-child { margin-top: 0; }
+    .shots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    .shots.four { grid-template-columns: repeat(4, 1fr); }
+    .shots.panels { max-width: 680px; margin: 0 auto; }
+    @media (max-width: 900px) { .shots.four { grid-template-columns: 1fr 1fr; } }
+    .shots figure, .clip { margin: 0; }
+    .shot {
+        position: relative;
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        overflow: hidden;
+        cursor: zoom-in;
+        transition: border-color 120ms;
+    }
+    .shot img { display: block; width: 100%; height: auto; transition: transform 160ms; }
+    .shot:hover { border-color: var(--accent); }
+    .shot:focus-visible { border-radius: 6px; }
+    /* hover: a lime scan bar sweeps the tile once */
+    .shot::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -4px;
+        height: 3px;
+        background: var(--accent);
+        opacity: 0;
+        pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .shot:hover::after { animation: scan 520ms steps(8) 1; }
+    }
+    @keyframes scan {
+        0% { opacity: 0.9; top: 8%; }
+        100% { opacity: 0.9; top: 96%; }
+    }
+    figcaption {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+    }
+    figcaption strong { font-weight: 600; }
+    .clip { max-width: 756px; margin: 0 auto; }
+    .clip .frame { border-radius: 6px; }
+
+    /* ------------------------------------------------------ features */
+    .features {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .features li {
+        position: relative;
+        padding: 16px 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-size: 15px;
+        line-height: 1.5;
+        transition: border-color 120ms, transform 120ms;
+    }
+    .features li::before {   /* a corner tick, like a grid cell */
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 10px;
+        height: 10px;
+        border-top: 2px solid var(--accent);
+        border-left: 2px solid var(--accent);
+    }
+    .features li:hover { border-color: #4A4A4A; }
+    .features li strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 16px;
+    }
+
+    /* --------------------------------------------------------- setup */
+    .steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+    }
+    .steps li {
+        position: relative;
+        margin-bottom: 16px;
+        padding-left: 44px;
+        counter-increment: step;
+    }
+    .steps li::before {   /* square badges: cells of the array */
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 30px;
+        height: 28px;
+        border-radius: 3px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: 700 13px/28px var(--mono);
+        text-align: center;
+    }
+    .steps li:nth-child(even)::before { background: var(--grey); color: #FFF; }
+
+    .callout {
+        margin: 28px 0 0;
+        padding: 16px 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 4px;
+        scroll-margin-top: 24px;
+    }
+    .callout h3 { margin: 0 0 6px; font-size: 16px; }
+    .callout p { margin: 0 0 8px; font-size: 15px; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    details {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+    }
+    summary {
+        padding: 14px 20px;
+        font-weight: 600;
+        color: var(--text-strong);
+        cursor: pointer;
+        list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin: 0 12px 2px 0;
+        border-right: 2px solid var(--muted);
+        border-bottom: 2px solid var(--muted);
+        transform: rotate(-45deg);
+        transition: transform 120ms;
+    }
+    details[open] summary::before { transform: rotate(45deg); }
+    .details-body { padding: 0 20px 18px; }
+    .details-body h3 { margin: 12px 0 6px; font-size: 16px; }
+    .details-body h3 ~ h3 { margin-top: 24px; }
+
+    .path {
+        display: flex;
+        align-items: stretch;
+        margin: 8px 0 12px;
+        background: #111;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+    }
+    .path code {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+        font: 13px/1.5 var(--mono);
+        color: var(--text);
+    }
+    .copy {
+        flex: none;
+        padding: 0 14px;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0 4px 4px 0;
+        background: transparent;
+        color: var(--link);
+        font: 600 13px var(--mono);
+        cursor: pointer;
+    }
+    .copy:hover { background: var(--surface); }
+
+    /* ------------------------------------------------------ lightbox */
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 10, 10, 0.92);
+        z-index: 100;
+        cursor: zoom-out;
+        padding: 24px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox img {
+        max-width: 96vw;
+        max-height: 92vh;
+        width: auto;
+        height: auto;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text-strong);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    /* -------------------------------------------------------- footer */
+    footer {
+        margin-top: 88px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+    }
+    footer p { margin: 0 0 6px; }
+    footer a { text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .sep { margin: 0 6px; opacity: 0.5; }
+
+    @media (max-width: 620px) {
+        .wrap { padding-top: 48px; }
+        h1 { font-size: 24px; letter-spacing: 0.22em; margin-right: -0.22em; }
+        .shots, .features { grid-template-columns: 1fr; }
+        .shots.four { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .shots.panels { grid-template-columns: 1fr 1fr; }
+        section { margin-top: 56px; }
+        .btn { min-width: 0; width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header class="hero">
+        <img class="mark" src="images/logo.svg" alt="" width="112" height="112">
+        <h1 class="glitch" data-text="NULL ARRAY">NULL ARRAY</h1>
+        <p class="tagline">Grid layouts for After&nbsp;Effects, driven by one&nbsp;null</p>
+        <div class="buttons">
+            <a class="btn" id="dl-zxp" href="https://github.com/tlatvys-ac/null-array-app/releases/latest/download/NullArray_v0.2.0.zxp">
+                Download Null Array
+                <small>After Effects panel (.zxp) · free</small>
+            </a>
+        </div>
+        <p class="hero-notes">
+            Installs with a free ZXP installer, which may show a certificate notice.
+            <a href="#unsigned">What to expect</a>
+        </p>
+        <div class="hero-media">
+            <div class="viewer corners">
+            <span class="sliver" aria-hidden="true"></span>
+            <div class="frame">
+                <video id="hero-video" width="1512" height="850" autoplay muted loop playsinline preload="auto" poster="images/hero-poster.jpg" aria-label="32 grey and lime cards in Morph mode: as the Transition slider goes from 1 to 4 they move from an eight-column grid into a ring, then a star, then a sphere, and back to the grid, while the control null turns the whole array in 3D">
+                    <source src="images/hero.mp4" type="video/mp4">
+                </video>
+            </div>
+            <button class="video-toggle" id="video-toggle" type="button" aria-label="Pause video">
+                <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>
+                <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.4-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z"/></svg>
+            </button>
+            </div>
+            <p class="hero-caption">Morph mode: one Transition slider moves 32 layers through all four layouts. Rendered from Null Array's own expressions.</p>
+        </div>
+    </header>
+
+    <main>
+    <section>
+        <h2 class="divider"><span>About</span></h2>
+        <p class="lead">Null Array turns the layers you select into a grid
+        driven by one control null. Pick a layout, press
+        <strong>+ Create Grid</strong>, and every setting lands on the null
+        as a keyframeable effect.</p>
+        <p>Your layers stay yours. Animate them, add effects or nudge them,
+        and the grid keeps working: a layer's own Position is an offset, its
+        Rotation adds, and its Scale and Opacity multiply. Move, rotate or
+        scale the null, in 3D too, and the whole grid follows.</p>
+    </section>
+
+    <section>
+        <h2 class="divider"><span>What it looks like</span></h2>
+        <div class="gallery">
+            <h3>Four layouts, one null</h3>
+            <div class="shots four">
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/rect.avif">
+                            <img src="images/rect.jpg" width="1080" height="810" loading="lazy" decoding="async" alt="32 cards in an eight-column grid around the control null, tilted slightly in 3D">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Rectangular</strong> — columns × rows</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/radial.avif">
+                            <img src="images/radial.jpg" width="1080" height="810" loading="lazy" decoding="async" alt="The same 32 cards in a ring around the null">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Radial</strong> — a ring, starting at 12 o'clock</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/path.avif">
+                            <img src="images/path.jpg" width="1080" height="810" loading="lazy" decoding="async" alt="The cards spaced along a five-pointed star">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Path</strong> — along a mask, or an ellipse, rectangle, polygon or star</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/sphere.avif">
+                            <img src="images/sphere.jpg" width="1080" height="810" loading="lazy" decoding="async" alt="The cards spread evenly over a sphere, facing outward">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Spherical</strong> — spread evenly over a sphere</figcaption>
+                </figure>
+            </div>
+
+            <h3>Proximity</h3>
+            <figure class="clip">
+                <div class="frame">
+                    <video id="prox-video" width="1512" height="850" autoplay muted loop playsinline preload="metadata" poster="images/prox-poster.jpg" aria-label="A Proximity effector, a mint guide circle, glides over a grid of 40 cards: the cards near it grow, turn 45 degrees and brighten, and settle back as it passes">
+                        <source src="images/prox.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <figcaption><strong>Proximity effectors</strong> — layers near the effector scale, turn and brighten, then settle back</figcaption>
+            </figure>
+
+            <h3>The panel</h3>
+            <div class="shots panels">
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/panel-grid.avif">
+                            <img src="images/panel-grid.png" width="640" height="1280" loading="lazy" decoding="async" alt="The Null Array panel's Grid tab: Mode set to Morph, the + Create Grid button, Grid Control with Grid 1 · Morph and Duplicate, Delete and Refresh buttons, Change to, and the grid's six layers in order with drag handles and remove buttons, then Add Layer to Grid and Replace">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Grid</strong> — create, change, reorder and replace</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/panel-prox.avif">
+                            <img src="images/panel-prox.png" width="640" height="1280" loading="lazy" decoding="async" alt="The Null Array panel's Proximity tab: Target Grid set to Grid 1, + Add Proximity Group, Active Proximity set to Proximity 1 with two effectors listed, Add Effector and Link Custom Properties, and Custom Maps">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Proximity</strong> — groups, effectors and custom maps</figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="divider"><span>Features</span></h2>
+        <ul class="features">
+            <li><strong>Five layouts</strong>Rectangular, Radial, Path, Spherical, and Morph, which blends all four with one Transition slider</li>
+            <li><strong>Direct transitions</strong>Keyframe Transition from 1 to 4 and it goes straight there, skipping 2 and 3. Focus Target and Ripple Focus work the same way</li>
+            <li><strong>Proximity effectors</strong>Drive position, rotation, scale, opacity, attract/repel and look-at on the layers near each effector, in 3D</li>
+            <li><strong>Link any property</strong>Map effects, Material Options, shape contents or text animators to the effectors, from a Min value outside to a Max inside</li>
+            <li><strong>Shape the layout</strong>Grid Rotation, Twist, Stagger, Scale by Position (linear or ripple), Z Depth, Shuffle and Random Offset</li>
+            <li><strong>Global and per-layer scale</strong>Global Scale sizes every layer in place without changing the spacing; each layer's Layer Scale adjusts just that one</li>
+            <li><strong>Reorder, replace, rename</strong>Drag to reorder the grid without touching the layer stack, swap in new layers, and rename anything: the expressions follow</li>
+            <li><strong>Renders anywhere</strong>It's expressions and controls saved in your project, so it renders on machines without Null Array installed</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="divider"><span>Setup</span></h2>
+        <ol class="steps">
+            <li><strong>Download Null Array.</strong> It's one
+                <code>NullArray_v<span class="v">0.2.0</span>.zxp</code> file.</li>
+            <li><strong>Install it.</strong> Open the .zxp with a ZXP installer
+                (<a href="https://aescripts.com/learn/zxp-installer/">aescripts
+                ZXP Installer</a> is free, for Mac and Windows).</li>
+            <li><strong>Open the panel.</strong> Restart After Effects and
+                choose <em>Window&nbsp;→ Extensions&nbsp;→ Null&nbsp;Array</em>.</li>
+            <li><strong>Make a grid.</strong> Select some layers in a comp,
+                pick a mode and press <em>+ Create Grid</em>.</li>
+            <li><strong>Animate it.</strong> Select the grid's null: every
+                setting is in <em>Effect Controls</em>, ready to keyframe.</li>
+        </ol>
+
+        <div class="callout" id="unsigned">
+            <h3>If the installer warns you</h3>
+            <p>Null Array is signed with a self-signed certificate, so your
+            ZXP installer may show an "unverified publisher" notice. That's
+            expected; go ahead and install.</p>
+        </div>
+
+        <details>
+            <summary>Advanced and uninstalling</summary>
+            <div class="details-body">
+                <h3>Where things go</h3>
+                <p class="fine">The grid's control effects come from small
+                presets that the panel writes here:</p>
+                <div class="path">
+                    <code id="preset-mac">~/Library/Application Support/NullArray/presets</code>
+                    <button class="copy" type="button" data-copy="preset-mac">Copy</button>
+                </div>
+                <div class="path">
+                    <code id="preset-win">%APPDATA%\NullArray\presets</code>
+                    <button class="copy" type="button" data-copy="preset-win">Copy</button>
+                </div>
+                <p class="fine">Grids you've already built don't need them:
+                the controls are saved in your project.</p>
+                <h3>Uninstalling</h3>
+                <p class="fine">Remove the panel with your ZXP installer, or
+                delete the <em>NullArray</em> folder it installed. On a Mac
+                it's in one of these:</p>
+                <div class="path">
+                    <code id="install-mac">/Library/Application Support/Adobe/CEP/extensions/NullArray</code>
+                    <button class="copy" type="button" data-copy="install-mac">Copy</button>
+                </div>
+                <div class="path">
+                    <code id="install-mac-user">~/Library/Application Support/Adobe/CEP/extensions/NullArray</code>
+                    <button class="copy" type="button" data-copy="install-mac-user">Copy</button>
+                </div>
+                <p class="fine">On Windows, in one of these:</p>
+                <div class="path">
+                    <code id="install-win">C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\NullArray</code>
+                    <button class="copy" type="button" data-copy="install-win">Copy</button>
+                </div>
+                <div class="path">
+                    <code id="install-win-user">%APPDATA%\Adobe\CEP\extensions\NullArray</code>
+                    <button class="copy" type="button" data-copy="install-win-user">Copy</button>
+                </div>
+            </div>
+        </details>
+    </section>
+
+    <section>
+        <h2 class="divider"><span>Requirements</span></h2>
+        <p class="fine">After Effects 2022 or later. Made and tested on
+        macOS; the same .zxp installs on Windows, which hasn't been tested
+        yet. Null Array runs entirely inside After Effects: no accounts, no
+        internet connection, nothing uploaded.</p>
+    </section>
+    </main>
+
+    <footer>
+        <p>Null Array <span id="version">v0.2.0</span><span class="sep">·</span><wbr><a href="https://github.com/tlatvys-ac/null-array-app/releases">Release notes</a><span class="sep">·</span><wbr>Made&nbsp;by&nbsp;Thomas&nbsp;Latvys</p>
+        <p>More tools:
+            <a href="https://tlatvys-ac.github.io/fluidlab-app/">FluidLab</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/refractlab-app/">RefractLab</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/anchor-buddy-app/">Anchor&nbsp;Buddy</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/transporter-app/">Transporter</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/aedoom-app/">AEDoom</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/motionref-app/">MotionRef</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/meld-app/">Meld</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/gradientlab-app/">GradientLab</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/cursor-time-app/">Cursor&nbsp;Time</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/speedrun-app/">Speedrun</a>
+        </p>
+    </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
+    <img id="lightbox-img" src="" alt="">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">×</button>
+</div>
+
+<script>
+// Click (or Enter/Space on) a screenshot to preview it at full size;
+// click anywhere, press Escape, or use the close button to close. Focus
+// moves into the preview and back to the screenshot that opened it.
+(() => {
+    const box = document.getElementById("lightbox");
+    const big = document.getElementById("lightbox-img");
+    const closeBtn = document.getElementById("lightbox-close");
+    let opener = null;
+    const open = (btn) => {
+        const img = btn.querySelector("img");
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        opener = btn;
+        box.hidden = false;
+        document.body.style.overflow = "hidden";
+        closeBtn.focus();
+    };
+    const close = () => {
+        if (box.hidden) return;
+        box.hidden = true;
+        document.body.style.overflow = "";
+        if (opener) opener.focus();
+    };
+    document.querySelectorAll(".shot").forEach((btn) => btn.addEventListener("click", () => open(btn)));
+    box.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => {
+        if (box.hidden) return;
+        if (e.key === "Escape") close();
+        if (e.key === "Tab") { e.preventDefault(); closeBtn.focus(); }
+    });
+})();
+
+// Copy the paths.
+document.querySelectorAll(".copy").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        const done = () => {
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+        };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    });
+});
+
+// Videos: a pause/play button on the hero, and no autoplay for reduced motion.
+(() => {
+    const video = document.getElementById("hero-video");
+    const prox = document.getElementById("prox-video");
+    const btn = document.getElementById("video-toggle");
+    const sync = () => {
+        btn.classList.toggle("paused", video.paused);
+        btn.setAttribute("aria-label", video.paused ? "Play video" : "Pause video");
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const v of [video, prox]) { v.removeAttribute("autoplay"); v.pause(); }
+        prox.setAttribute("controls", "");
+    }
+    btn.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+    sync();
+})();
+
+// Keep the version and download link pointing at the latest release
+// automatically; the hardcoded values above are the fallback if this
+// fetch fails.
+fetch("https://api.github.com/repos/tlatvys-ac/null-array-app/releases/latest")
+    .then((r) => r.json())
+    .then((rel) => {
+        const v = (rel.tag_name || "").replace(/^v/, "");
+        if (v) {
+            document.getElementById("version").textContent = "v" + v;
+            document.querySelectorAll(".v").forEach((el) => { el.textContent = v; });
+        }
+        const zxp = (rel.assets || []).find((x) => /\.zxp$/.test(x.name));
+        if (zxp) document.getElementById("dl-zxp").href = zxp.browser_download_url;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

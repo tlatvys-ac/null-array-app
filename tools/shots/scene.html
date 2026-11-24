@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Draws the frames compute.js made from Null Array's real expressions.
+     ?scene=hero|prox  [&t=seconds] [&hud=0] [&crop=x,y,w,h in comp px] -->
+<style>
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; }
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+const q = new URLSearchParams(location.search);
+const scene = q.get("scene") || "hero";
+const showHud = q.get("hud") !== "0";
+const crop = (q.get("crop") || "").split(",").map(Number);
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const LIME = "#C4F04A", GUIDE = "#66E6B3";
+let data = null;
+
+function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
+    return `rgb(${c})`;
+}
+
+function frame(t) {
+    const f = data.frames[Math.min(data.frames.length - 1, Math.round(t * data.fps)) % data.frames.length];
+    const dpr = window.devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    const [cx, cy, cw, ch] = crop.length === 4 ? crop : [0, 0, data.w, data.h];
+    const k = Math.min(vw / cw, vh / ch) * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // the comp: AE-style charcoal with a faint vignette
+    ctx.fillStyle = "#151515"; ctx.fillRect(0, 0, cv.width, cv.height);
+    const gr = ctx.createRadialGradient(cv.width / 2, cv.height / 2, 0, cv.width / 2, cv.height / 2, cv.width * 0.7);
+    gr.addColorStop(0, "rgba(255,255,255,0.035)"); gr.addColorStop(1, "rgba(0,0,0,0.25)");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(k, 0, 0, k, (cv.width - cw * k) / 2 - cx * k, (cv.height - ch * k) / 2 - cy * k);
+
+    if (f.effector) {   // the effector: a guide circle (radius) and its falloff
+        const { c, r, fo } = f.effector;
+        ctx.save();
+        ctx.strokeStyle = GUIDE; ctx.globalAlpha = 0.9; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.45; ctx.setLineDash([10, 10]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(c[0], c[1], r + fo, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+    }
+    for (const card of f.cards) {
+        ctx.globalAlpha = card.op;
+        ctx.beginPath();
+        card.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        ctx.fillStyle = card.back ? shade(card.fill, 0.55) : card.fill;
+        ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // the control null, drawn like AE draws a null: a thin square outline
+    ctx.strokeStyle = LIME; ctx.lineWidth = 2.5;
+    ctx.beginPath(); f.nul.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke();
+    if (f.effector) {
+        ctx.fillStyle = GUIDE; ctx.beginPath(); ctx.arc(f.effector.c[0], f.effector.c[1], 7, 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (showHud && f.hud) {   // an Effect Controls-style readout
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const s = vw / 756;
+        ctx.font = `600 ${12 * s}px ui-monospace, "SF Mono", Menlo, monospace`;
+        ctx.textBaseline = "alphabetic";
+        const pad = 20 * s, y = vh - pad;
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        const head = f.hud.rack + "  ›  " + f.hud.param + (f.hud.value ? "  " : "");
+        ctx.fillText(head, pad, y);
+        if (f.hud.value) { ctx.fillStyle = LIME; ctx.fillText(f.hud.value, pad + ctx.measureText(head).width, y); }
+        ctx.fillStyle = LIME;
+        ctx.font = `700 ${11 * s}px ui-monospace, "SF Mono", Menlo, monospace`;
+        const m = f.hud.mode.toUpperCase().split("").join(" ");
+        ctx.fillText(m, pad, pad + 10 * s);
+    }
+}
+
+fetch(`.data/${scene}.json`).then((r) => r.json()).then((d) => {
+    data = d;
+    window.frame = frame;
+    frame(+(q.get("t") || 0));
+    window.ready = true;
+});
+</script>
+</body></html>

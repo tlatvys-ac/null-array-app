@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Null Array: a 3x3 array whose middle cell is the null (an empty
+       outline, like AE's null object), with its rows sliced and shifted
+       like a glitched frame. Colors: the panel's lime #C4F04A and greys. -->
+  <defs>
+    <g id="cells" fill="#6E6E6E">
+      <rect x="4" y="4" width="16" height="16" rx="3"/>
+      <rect x="24" y="4" width="16" height="16" rx="3"/>
+      <rect x="44" y="4" width="16" height="16" rx="3"/>
+      <rect x="4" y="24" width="16" height="16" rx="3"/>
+      <rect x="44" y="24" width="16" height="16" rx="3"/>
+      <rect x="4" y="44" width="16" height="16" rx="3"/>
+      <rect x="24" y="44" width="16" height="16" rx="3"/>
+      <rect x="44" y="44" width="16" height="16" rx="3"/>
+    </g>
+    <clipPath id="a"><rect x="-8" y="0" width="80" height="22"/></clipPath>
+    <clipPath id="b"><rect x="-8" y="22" width="80" height="7"/></clipPath>
+    <clipPath id="c"><rect x="-8" y="29" width="80" height="6"/></clipPath>
+    <clipPath id="d"><rect x="-8" y="35" width="80" height="29"/></clipPath>
+  </defs>
+  <use href="#cells" clip-path="url(#a)"/>
+  <use href="#cells" clip-path="url(#b)" transform="translate(3.5 0)"/>
+  <use href="#cells" clip-path="url(#c)" transform="translate(-2.5 0)"/>
+  <use href="#cells" clip-path="url(#d)"/>
+  <!-- the null, with a lime ghost of itself knocked sideways -->
+  <rect x="22.5" y="25.75" width="12.5" height="12.5" rx="1.5" fill="none" stroke="#C4F04A" stroke-width="2" opacity="0.4"/>
+  <rect x="25.75" y="25.75" width="12.5" height="12.5" rx="1.5" fill="none" stroke="#C4F04A" stroke-width="3.5"/>
+  <!-- a scanline sliver -->
+  <rect x="47" y="50.5" width="15" height="2" fill="#C4F04A"/>
+</svg>

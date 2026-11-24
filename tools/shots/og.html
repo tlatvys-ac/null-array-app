@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Share image (1200x630) and icons. ?icon=1[&bg=%23161616&pad=14] draws just the logo. -->
+<style>
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: #161616; font-family: -apple-system, "Helvetica Neue", sans-serif; }
+.og { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+.og::before { content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 40px 40px; }
+.art { position: absolute; right: -40px; top: 15px; width: 800px; height: 600px; object-fit: cover;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); }
+.copy { position: absolute; left: 80px; top: 150px; }
+.copy img { width: 120px; height: 120px; }
+h1 { position: relative; isolation: isolate; margin: 30px 0 0; font: 800 56px/1.1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .26em; color: #fff; }
+h1::before, h1::after { content: attr(data-text); position: absolute; inset: 0; z-index: -1; }
+h1::before { color: #C4F04A; clip-path: inset(30% 0 46% 0); transform: translateX(8px); }
+h1::after { color: #6E6E6E; clip-path: inset(64% 0 16% 0); transform: translateX(-6px); }
+p { margin: 18px 0 0; font-size: 28px; color: #B8B8B8; }
+.sliver { position: absolute; left: 80px; top: 112px; width: 110px; height: 5px; background: #C4F04A; }
+.icon { display: grid; place-items: center; width: 100vw; height: 100vh; }
+.icon img { width: calc(100% - var(--pad, 0px) * 2); height: calc(100% - var(--pad, 0px) * 2); }
+</style></head><body>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get("icon")) {
+    document.body.style.background = q.get("bg") || "transparent";
+    document.body.innerHTML = `<div class="icon" style="--pad:${q.get("pad") || 0}px"><img src="../../images/logo.svg"></div>`;
+} else {
+    document.body.innerHTML = `<div class="og">
+        <img class="art" src="../../images/radial.jpg">
+        <span class="sliver"></span>
+        <div class="copy"><img src="../../images/logo.svg"><h1 data-text="NULL ARRAY">NULL ARRAY</h1><p>Grid layouts for After Effects,<br>driven by one null</p></div>
+    </div>`;
+}
+window.addEventListener("load", () => { window.ready = true; });
+</script>
+</body></html>
